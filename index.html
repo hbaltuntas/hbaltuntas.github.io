@@ -216,6 +216,11 @@
     justify-content: center;
   }
 
+  .project-links.stacked {
+    flex-direction: column;
+    align-items: center;
+  }
+
   .project-btn {
     padding: 10px 20px;
     background: rgba(56, 189, 248, 0.1);
@@ -249,6 +254,9 @@
     margin: 0 auto;
     text-align: left;
   }
+
+  .publications-grid .pub-title { min-height: 0; }
+  .publications-grid .pub-meta { margin-top: 0; }
 
   .pub-card {
     display: flex;
@@ -381,7 +389,7 @@
 
   <div class="projects-section">
     <h3>MY PROJECTS</h3>
-    <div class="project-links">
+    <div class="project-links stacked">
       <a href="https://huggingface.co/spaces/hbaltuntas/contract-clause-risk-assessment" target="_blank" class="project-btn">⚖️ Contract Clause Risk Assessment</a>
       <a href="https://huggingface.co/spaces/hbaltuntas/construction-responsibility-assignment" target="_blank" class="project-btn">👥 Assignment of Project Responsibilities</a>
     </div>
@@ -402,14 +410,14 @@
       <a href="https://avesis.ktu.edu.tr/yonetilen-tez/396156c8-a922-4725-b4a9-320ac4484489/uluslararasi-insaat-sozlesmeleri-icin-dogal-dil-isleme-ve-makine-ogrenimi-teknikleri-kullanilarak-potansiyel-risk-tespit-modeli-gelistirilmesi" target="_blank" rel="noopener" class="pub-card">
         <div class="pub-top"><span class="pub-year">2022</span></div>
         <div class="pub-title">Uluslararası İnşaat Sözleşmeleri için Doğal Dil İşleme ve Makine Öğrenimi Teknikleri Kullanılarak Potansiyel Risk Tespit Modeli Geliştirilmesi</div>
-        <div class="pub-meta">Master's Thesis, Karadeniz Technical University, Graduate School of Natural and Applied Sciences</div>
+        <div class="pub-meta">Yüksek Lisans Tezi · Karadeniz Teknik Üniversitesi · Fen Bilimleri Enstitüsü</div>
       </a>
     </div>
   </div>
 
   <div class="projects-section delay-3">
     <h3>PUBLICATIONS</h3>
-    <div class="pub-grid">
+    <div class="pub-grid publications-grid">
       <a href="papers/altuntas-basaga-2023-rpa-construction.pdf" target="_blank" class="pub-card">
         <div class="pub-top"><span class="pub-year">2023</span></div>
         <div class="pub-title">Integration of Robotic Process Automation (RPA) Applications for the Construction Industry</div>
@@ -424,6 +432,17 @@
         <div class="pub-top"><span class="pub-year">2020</span></div>
         <div class="pub-title">İnşaat Mühendisliğinde Doğal Dil İşleme Uygulamaları</div>
         <div class="pub-meta">IES'20 International Engineering Symposium, İzmir</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="projects-section delay-3">
+    <h3>SCHOLARSHIP</h3>
+    <div class="pub-grid">
+      <a href="https://avesis.ktu.edu.tr/proje/5a22f202-cdd4-45aa-a482-48ea0f4a0031/yapi-bilgi-modellemesi-bim-uygulanan-insaat-projelerinde-bilgi-yonetimi-icin-sorumluluklarin-paydaslara-metin-siniflandirma-ile-otomatik-atanmasi" target="_blank" rel="noopener" class="pub-card">
+        <div class="pub-top"><span class="pub-year">Temmuz 2025 – Ocak 2026</span></div>
+        <div class="pub-title">Yapı Bilgi Modellemesi (BIM) Uygulanan İnşaat Projelerinde Bilgi Yönetimi için Sorumlulukların Paydaşlara Metin Sınıflandırma ile Otomatik Atanması</div>
+        <div class="pub-meta">TÜBİTAK Projesi · 1002 – Hızlı Destek Programı · Bursiyer</div>
       </a>
     </div>
   </div>
@@ -508,36 +527,114 @@
 
   const small = window.matchMedia("(max-width: 700px)").matches;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const cols = small ? 60 : 120;
-  const rows = small ? 40 : 60;
-  const gap = 1;
-
+  const cols = small ? 90 : 180;
+  const rows = small ? 56 : 112;
   const positions = new Float32Array(cols * rows * 3);
-  let i = 0;
+  const sizes = new Float32Array(cols * rows);
+  const colors = new Float32Array(cols * rows * 3);
+  const deepColor = new THREE.Color(0x17445b);
+  const lightColor = new THREE.Color(0x4d9fb0);
+  let point = 0;
+
   for (let x = 0; x < cols; x++) {
     for (let z = 0; z < rows; z++) {
-      positions[i] = (x - cols / 2) * gap;
-      positions[i + 2] = (z - rows / 2) * gap;
-      i += 3;
+      const index = point * 3;
+      const depth = z / (rows - 1);
+      const variation = Math.random();
+      positions[index] = (x / (cols - 1) - 0.5) * 144 + (Math.random() - 0.5) * 0.16;
+      positions[index + 2] = (depth - 0.5) * 88 + (Math.random() - 0.5) * 0.16;
+      sizes[point] = 0.72 + variation * 0.62;
+
+      const color = deepColor.clone().lerp(lightColor, depth * 0.58 + variation * 0.12);
+      colors[index] = color.r;
+      colors[index + 1] = color.g;
+      colors[index + 2] = color.b;
+      point++;
     }
   }
+
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  const material = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.12, transparent: true, opacity: 0.4 });
-  scene.add(new THREE.Points(geometry, material));
-  scene.fog = new THREE.Fog(0x07101e, 15, 50);
+  geometry.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+  geometry.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
+
+  const pointUniforms = {
+    uTime: { value: 0 },
+    uPixelRatio: { value: 1 },
+    uMouse: { value: new THREE.Vector2(0, 0) }
+  };
+
+  const pointMaterial = new THREE.ShaderMaterial({
+    transparent: true,
+    uniforms: pointUniforms,
+    vertexShader: `
+      uniform float uTime;
+      uniform float uPixelRatio;
+      uniform vec2 uMouse;
+      attribute float aSize;
+      attribute vec3 aColor;
+      varying vec3 vColor;
+      varying float vWave;
+      varying float vFade;
+
+      void main() {
+        vec3 displaced = position;
+        float wind = uMouse.x * 0.2;
+        float waveA = sin(displaced.x * 0.13 + uTime * 0.55 + wind) * 1.12;
+        float waveB = cos(displaced.z * 0.17 - uTime * 0.42) * 0.76;
+        float waveC = sin((displaced.x + displaced.z) * 0.075 + uTime * 0.68) * 0.54;
+        float waveD = sin(displaced.x * 0.31 - displaced.z * 0.22 + uTime * 0.8) * 0.22;
+        displaced.y += waveA + waveB + waveC + waveD;
+        vWave = waveA + waveB + waveC + waveD;
+        vColor = aColor;
+
+        vec4 viewPosition = modelViewMatrix * vec4(displaced, 1.0);
+        gl_Position = projectionMatrix * viewPosition;
+        gl_PointSize = clamp(aSize * uPixelRatio * (34.0 / max(-viewPosition.z, 1.0)), 1.0, 5.0);
+        vFade = (1.0 - smoothstep(58.0, 74.0, abs(position.x)))
+          * (1.0 - smoothstep(34.0, 46.0, abs(position.z)));
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      varying vec3 vColor;
+      varying float vWave;
+      varying float vFade;
+
+      void main() {
+        float radius = length(gl_PointCoord - 0.5) * 2.0;
+        float dotShape = 1.0 - smoothstep(0.58, 1.0, radius);
+        float halo = exp(-radius * radius * 5.0) * 0.22;
+        float crest = smoothstep(1.0, 2.2, vWave);
+        vec3 color = mix(vColor, vec3(0.36, 0.78, 0.88), crest * 0.48);
+        color += vec3(0.11, 0.24, 0.28) * halo;
+        float alpha = (dotShape + halo) * vFade * (0.32 + crest * 0.22);
+        gl_FragColor = vec4(color, alpha);
+      }
+    `,
+    depthWrite: false
+  });
+
+  const sea = new THREE.Points(geometry, pointMaterial);
+  scene.add(sea);
 
   function draw(time) {
     const t = time * 0.001;
-    for (let j = 0; j < positions.length; j += 3) {
-      positions[j + 1] = Math.sin(positions[j] * 0.25 + t) * 0.9 + Math.cos(positions[j + 2] * 0.3 + t * 0.7) * 0.9;
-    }
-    geometry.attributes.position.needsUpdate = true;
+    pointUniforms.uTime.value = t;
     renderer.render(scene, camera);
   }
 
+  window.addEventListener("mousemove", (event) => {
+    pointUniforms.uMouse.value.set(
+      (event.clientX / window.innerWidth) * 2 - 1,
+      (event.clientY / window.innerHeight) * 2 - 1
+    );
+  });
+
   function resize() {
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const pixelRatio = Math.min(window.devicePixelRatio, small ? 1.5 : 2);
+    renderer.setPixelRatio(pixelRatio);
+    pointUniforms.uPixelRatio.value = pixelRatio;
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.position.set(0, 9, 28);
